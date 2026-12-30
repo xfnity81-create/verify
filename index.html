@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>서버 인증 번호</title>
+<meta name="claude:search" content="디스코드 서버 인증에 쓰는 번호 확인 페이지입니다. 받은 링크로 들어와 버튼을 누르면 숫자와 남은 시간이 보입니다.">
+<style>
+:root{color-scheme:light;--bg:#f2f3f5;--card:#fff;--fg:#1e1f22;--sub:#5c5e66}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#1e1f22;--card:#2b2d31;--fg:#f2f3f5;--sub:#b5bac1}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#1e1f22;--card:#2b2d31;--fg:#f2f3f5;--sub:#b5bac1}
+body{margin:0;min-height:100vh;display:grid;place-items:center;background:var(--bg);color:var(--fg);font-family:system-ui,sans-serif}
+main{width:min(88vw,360px);box-sizing:border-box;background:var(--card);border-radius:20px;padding:32px 24px;text-align:center}
+p{color:var(--sub)}
+#code{font-size:40px;font-weight:700;letter-spacing:6px;margin:24px 0;font-variant-numeric:tabular-nums}
+button{width:100%;padding:14px;border:0;border-radius:10px;background:#4752c4;color:#fff;font-size:17px;cursor:pointer}
+[hidden]{display:none}
+</style></head><body><main>
+<h2>🔐 서버 인증</h2>
+<p id="guide">버튼을 눌러 번호를 확인한 뒤<br>디스코드 키패드에 입력하세요.</p>
+<div id="code">••••</div>
+<button id="show">번호 보기</button>
+<p id="time"></p>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+let timer;
+function load() {
+  clearTimeout(timer);
+  const m = location.hash.match(/^#v(\d+)-(\d+)$/);
+  $("show").hidden = !m;
+  $("code").textContent = "••••";
+  $("time").textContent = "";
+  if (!m) { $("guide").textContent = "디스코드의 ‘사이트 열기’ 버튼으로 들어와 주세요."; return; }
+  const value = Number(m[1]) / 7919, until = Number(m[2]);
+  $("show").onclick = () => {
+    if (!Number.isInteger(value)) { $("code").textContent = "오류"; return; }
+    $("code").textContent = String(value).slice(1);
+    $("show").hidden = true;
+  };
+  (function tick() {
+    const left = Math.floor(until - Date.now() / 1000);
+    if (left <= 0) {
+      $("code").textContent = "만료";
+      $("show").hidden = true;
+      $("time").textContent = "디스코드에서 다시 시작하세요.";
+      return;
+    }
+    $("time").textContent = `남은 시간 ${Math.floor(left / 60)}분 ${left % 60}초`;
+    timer = setTimeout(tick, 1000);
+  })();
+}
+addEventListener("hashchange", load);
+load();
+</script>
+</body></html>
